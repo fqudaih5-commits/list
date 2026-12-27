@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قائمة مهامي</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0f0f1a;color:#fff;min-height:100vh}
+header{background:#15152b;padding:25px 8%;border-bottom:3px solid #ffc107}
+header h1{color:#ffc107;font-size:30px}
+header p{color:#ccc;margin-top:5px}
+main{max-width:700px;margin:0 auto;padding:50px 20px;text-align:center}
+main h2{color:#ffc107;font-size:40px}
+main>p{color:#aaa;margin:10px 0 30px}
+.add-box{display:flex;gap:10px}
+#taskInput{flex:1;background:#1a1a2e;border:1px solid #ffc107;color:#fff;padding:15px;border-radius:12px;font-size:16px}
+#addBtn{background:#ffc107;border:none;padding:15px 30px;border-radius:12px;font-weight:bold;font-size:16px;cursor:pointer}
+.filters{display:flex;justify-content:space-between;margin:25px 0;flex-wrap:wrap;gap:10px}
+.filters div{display:flex;gap:10px}
+button{background:#1a1a2e;color:#fff;border:1px solid #444;padding:10px 20px;border-radius:10px;cursor:pointer}
+button.active{border-color:#ffc107;color:#ffc107}
+#clearBtn{background:#2b151a;color:#ff8fa3;border-color:#5a2430}
+#taskList{list-style:none;text-align:right}
+#taskList li{background:#1a1a2e;padding:15px;margin-bottom:10px;border-radius:12px;display:flex;align-items:center;gap:12px}
+#taskList li span{flex:1}
+#taskList li.done span{text-decoration:line-through;color:#888}
+.delete{background:#2b151a;color:#ff4d6d;border:none;padding:8px 14px}
+.empty{color:#777;padding:50px 0;line-height:2}
+.empty div{font-size:40px;border:2px solid #555;width:55px;height:55px;margin:0 auto 15px;line-height:50px}
+.count{margin-top:30px;color:#ccc}
+.count b{color:#ffc107}
+footer{text-align:center;color:#888;padding:25px;border-top:1px solid #222}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>المهمة 01 - تطبيق قائمة المهام</h1>
+  <p>الأسبوع 09 - التعامل مع شجرة المستند (DOM) والأحداث (Events)</p>
+</header>
+
+<main>
+  <h2>قائمة مهامي</h2>
+  <p>كن منظماً ومنتجاً</p>
+
+  <div class="add-box">
+    <input id="taskInput" type="text" placeholder="ما المهمة التي تريد إنجازها؟">
+    <button id="addBtn">إضافة</button>
+  </div>
+
+  <div class="filters">
+    <div>
+      <button class="filter active" data-filter="all">الكل</button>
+      <button class="filter" data-filter="active">النشطة</button>
+      <button class="filter" data-filter="done">المكتملة</button>
+    </div>
+    <button id="clearBtn">حذف المكتملة</button>
+  </div>
+
+  <ul id="taskList"></ul>
+
+  <div class="empty" id="empty">
+    <div>✓</div>
+    <p>لا توجد مهام بعد. أضف مهمة من الأعلى!</p>
+  </div>
+
+  <p class="count">المهام المتبقية: <b id="count">0</b></p>
+</main>
+
+<footer>جامعة الأقصى - كلية الإدارة - تصميم وإدارة مواقع الإنترنت 1</footer>
+
+<script>
+let tasks = [];
+let filter = "all";
+
+let input = document.getElementById("taskInput");
+let list = document.getElementById("taskList");
+
+function render(){
+  list.innerHTML = "";
+  let shown = tasks.filter(function(t){
+    if(filter === "active") return !t.done;
+    if(filter === "done") return t.done;
+    return true;
+  });
+
+  shown.forEach(function(task){
+    let li = document.createElement("li");
+    if(task.done) li.className = "done";
+
+    let check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = task.done;
+    check.onchange = function(){
+      task.done = check.checked;
+      render();
+    };
+
+    let text = document.createElement("span");
+    text.textContent = task.text;
+
+    let del = document.createElement("button");
+    del.textContent = "حذف";
+    del.className = "delete";
+    del.onclick = function(){
+      tasks = tasks.filter(function(t){ return t !== task; });
+      render();
+    };
+
+    li.append(check, text, del);
+    list.appendChild(li);
+  });
+
+  document.getElementById("empty").style.display = shown.length ? "none" : "block";
+  document.getElementById("count").textContent = tasks.filter(function(t){ return !t.done; }).length;
+}
+
+function addTask(){
+  let text = input.value.trim();
+  if(text === "") return;
+  tasks.push({text:text, done:false});
+  input.value = "";
+  render();
+}
+
+document.getElementById("addBtn").onclick = addTask;
+input.addEventListener("keydown", function(e){
+  if(e.key === "Enter") addTask();
+});
+
+document.querySelectorAll(".filter").forEach(function(btn){
+  btn.onclick = function(){
+    document.querySelectorAll(".filter").forEach(function(b){ b.classList.remove("active"); });
+    btn.classList.add("active");
+    filter = btn.dataset.filter;
+    render();
+  };
+});
+
+document.getElementById("clearBtn").onclick = function(){
+  tasks = tasks.filter(function(t){ return !t.done; });
+  render();
+};
+
+render();
+</script>
+
+</body>
+</html>
